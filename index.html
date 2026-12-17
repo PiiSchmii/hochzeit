@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf7f2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hochzeit">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Unsere Hochzeit</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#2e2a27;--muted:#8b817a;--line:#ece5dc;--rose:#b4787a;--rose-soft:#f4e6e4;--sage:#7f9170;--sage-soft:#e8eee2;--warn:#c0563f;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(250,247,242,.92);backdrop-filter:blur(8px);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+header h1{font:600 22px Georgia,"Times New Roman",serif;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#back{display:none;border:0;background:none;font-size:22px;color:var(--rose);padding:0 6px 0 0}
+#syncBtn{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:5px 10px;font-size:13px;color:var(--muted)}
+main{padding:14px 14px calc(96px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:8px 0 9px;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:21px;line-height:1.1}
+nav button.on{color:var(--rose);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.hero{text-align:center;background:linear-gradient(160deg,var(--rose-soft),var(--sage-soft));border:0}
+.hero .names{font:600 26px Georgia,serif;margin:4px 0}
+.hero .big{font:700 52px Georgia,serif;color:var(--rose);line-height:1}
+.muted{color:var(--muted);font-size:14px}
+h2{font:600 18px Georgia,serif;margin:18px 4px 8px}
+h3{margin:0 0 8px;font-size:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.stat b{display:block;font-size:20px}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--sage);border-radius:6px}
+.bar.over i{background:var(--warn)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:0}
+.row .main{flex:1;min-width:0}
+.row .t{overflow:hidden;text-overflow:ellipsis}
+.row .s{font-size:13px;color:var(--muted)}
+.row.done .t{text-decoration:line-through;color:var(--muted)}
+.row .r{text-align:right;font-size:14px;white-space:nowrap}
+.chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--sage);display:flex;align-items:center;justify-content:center;flex:none;color:#fff;font-size:15px}
+.chk.on{background:var(--sage)}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:var(--line);color:var(--ink)}
+.pill.ok{background:var(--sage-soft);color:#4c5e3f}.pill.no{background:#f6dcd6;color:var(--warn)}.pill.wait{background:#f5ecd6;color:#8a6a1e}
+.late{color:var(--warn)!important}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 12px;font-size:14px;white-space:nowrap;color:var(--ink)}
+.chips button.on{background:var(--rose);border-color:var(--rose);color:#fff}
+.fab{position:fixed;right:18px;bottom:calc(78px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:var(--rose);color:#fff;font-size:30px;box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:4}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-size:15px;background:var(--rose);color:#fff;font-weight:600}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:none;color:var(--warn);border:1px solid #efc9c0}
+.btn.block{width:100%;margin-top:8px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+label.cb{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px}
+label.cb input{width:22px;height:22px}
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw);max-height:90vh;background:var(--bg)}
+dialog::backdrop{background:rgba(40,30,25,.45)}
+dialog form{padding:18px;overflow:auto;max-height:90vh}
+dialog h3{font:600 20px Georgia,serif}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.photos div{aspect-ratio:1;background:var(--line) center/cover;border-radius:6px;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;font-size:12px;color:var(--muted);overflow:hidden}
+.bigimg{width:100%;border-radius:12px;max-height:50vh;object-fit:contain;background:#000}
+details>summary{list-style:none}details>summary::-webkit-details-marker{display:none}
+.empty{text-align:center;color:var(--muted);padding:26px 10px}
+.search{margin-bottom:10px}
+</style>
+</head>
+<body>
+<header><button id="back" aria-label="Zurück">‹</button><h1 id="title">Unsere Hochzeit</h1><button id="syncBtn">lokal</button></header>
+<main id="view"></main>
+<nav id="tabs">
+  <button data-tab="home"><span>💍</span>Übersicht</button>
+  <button data-tab="tasks"><span>✅</span>Aufgaben</button>
+  <button data-tab="budget"><span>💶</span>Budget</button>
+  <button data-tab="photos"><span>📷</span>Fotos</button>
+  <button data-tab="more"><span>☰</span>Mehr</button>
+</nav>
+<dialog id="dlg"><form id="dlgForm"></form></dialog>
+<input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+<input type="file" id="galIn" accept="image/*" multiple hidden>
+<input type="file" id="impIn" accept="application/json,.json" hidden>
+<script>
+'use strict';
+/* ---------- Hilfsfunktionen ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const now=()=>Date.now();
+const eur=n=>(+n||0).toLocaleString('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const sum=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0);
+const fmtDate=d=>d?new Date(d).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}):'';
+
+/* ---------- Daten ---------- */
+const KEY='hochzeit-doc-v1';
+const COLS=['tasks','expenses','budgetCats','guests','vendors','timeline','photos'];
+const PERIODS=[['p12','12+ Monate vorher',12],['p9','12–9 Monate vorher',9],['p6','9–6 Monate vorher',6],['p3','6–3 Monate vorher',3],['p1','3–1 Monat vorher',1],['pw','Letzte 4 Wochen',.25],['pd','Am Hochzeitstag',0],['pa','Nach der Hochzeit',-1]];
+const ALBUMS=['Inspiration','Dokumente & Verträge','Erinnerungen','Sonstiges'];
+const VSTAT=[['ask','angefragt'],['offer','Angebot erhalten'],['booked','gebucht'],['no','abgesagt']];
+const GSTAT=[['open','offen'],['yes','zugesagt'],['no','abgesagt']];
+
+function seed(){
+  const T={
+    p12:['Budget gemeinsam festlegen','Grobe Gästezahl schätzen','Hochzeitsdatum festlegen','Locations besichtigen & buchen','Trauzeug:innen fragen','Stil / Motto der Hochzeit überlegen','Standesamt: Termin & Unterlagen erfragen'],
+    p9:['Fotograf:in buchen','Catering auswählen','Musik / DJ / Band buchen','Gästeliste erstellen','Save-the-Date verschicken','Trauredner:in oder Kirche anfragen'],
+    p6:['Brautkleid / Anzug aussuchen','Floristik anfragen','Konditorei für die Torte wählen','Unterkünfte für Gäste reservieren','Flitterwochen planen & buchen','Einladungskarten gestalten'],
+    p3:['Einladungen verschicken','Eheringe aussuchen','Eheschließung beim Standesamt anmelden','Probeessen beim Catering','Probetermin Frisur & Make-up','Transport / Hochzeitsauto organisieren'],
+    p1:['Sitzordnung planen','Tagesablauf mit Dienstleistern abstimmen','Fehlende Zu-/Absagen nachfragen','Ringe abholen','Eheversprechen schreiben','Letzte Anprobe'],
+    pw:['Finale Gästezahl an Catering melden','Zahlungen an Dienstleister vorbereiten','Notfall-Set packen','Tisch- und Menükarten drucken','Koffer für die Flitterwochen packen'],
+    pd:['Ringe einpacken','Tief durchatmen & genießen 💛'],
+    pa:['Dankeskarten verschicken','Namensänderung beantragen','Kleid / Anzug reinigen lassen','Fotos sichten & Album gestalten']};
+  const tasks=[];let n=0;
+  for(const p in T) for(const title of T[p]) tasks.push({id:'t'+(++n),title,period:p,who:'both',done:false,updatedAt:1});
+  const C=[['Location & Essen',45],['Fotos & Video',10],['Outfit & Styling',8],['Deko & Blumen',8],['Musik & Unterhaltung',6],['Ringe',5],['Trauung (Standesamt, Kirche, Redner:in)',3],['Papeterie & Karten',2],['Hochzeitstorte',2],['Transport',2],['Flitterwochen',7],['Puffer / Sonstiges',2]];
+  const budget=20000;
+  const budgetCats=C.map(([name,pct],i)=>({id:'c'+(i+1),name,pct,planned:Math.round(budget*pct/100),updatedAt:1}));
+  return {meta:{p1:'',p2:'',date:'',budget,updatedAt:1},tasks,budgetCats,expenses:[],guests:[],vendors:[],
+    timeline:[['13:00','Standesamtliche / freie Trauung'],['14:00','Sektempfang & Gratulation'],['15:00','Paarshooting'],['16:00','Kaffee & Kuchen'],['18:30','Abendessen'],['21:00','Eröffnungstanz & Party']].map(([time,title],i)=>({id:'z'+(i+1),time,title,updatedAt:1})),
+    photos:[]};
+}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.meta){COLS.forEach(c=>d[c]=d[c]||[]);return d}}catch(e){}return seed()}
+let doc=load();
+function persist(){localStorage.setItem(KEY,JSON.stringify(doc))}
+function save(){persist();scheduleSync()}
+const live=c=>doc[c].filter(x=>!x.deleted);
+function upsert(c,item){item.updatedAt=now();const i=doc[c].findIndex(x=>x.id===item.id);if(i<0)doc[c].push(item);else doc[c][i]=item;save()}
+function removeItem(c,id){const i=doc[c].findIndex(x=>x.id===id);if(i>=0){doc[c][i]={id,deleted:true,updatedAt:now()};save()}}
+function setMeta(p){Object.assign(doc.meta,p,{updatedAt:now()});save()}
+function merge(a,b){
+  if(!b||!b.meta)return a;
+  const out={meta:(b.meta.updatedAt||0)>(a.meta.updatedAt||0)?b.meta:a.meta};
+  for(const c of COLS){const m=new Map();for(const x of [...(a[c]||[]),...(b[c]||[])]){const y=m.get(x.id);if(!y||(x.updatedAt||0)>(y.updatedAt||0))m.set(x.id,x)}out[c]=[...m.values()]}
+  return out;
+}
+const n1=()=>doc.meta.p1||'Person 1', n2=()=>doc.meta.p2||'Person 2';
+const whoOpts=()=>[['both','Wir beide'],['p1',n1()],['p2',n2()]];
+const whoLabel=w=>(whoOpts().find(o=>o[0]===w)||['',''])[1];
+const periodIdx=p=>PERIODS.findIndex(x=>x[0]===p);
+function deadline(p){
+  if(!doc.meta.date)return null;const per=PERIODS.find(x=>x[0]===p);if(!per)return null;
+  const d=new Date(doc.meta.date+'T12:00');const m=per[2];
+  if(m===.25)d.setDate(d.getDate()-7);else d.setMonth(d.getMonth()-m);return d;
+}
+
+/* ---------- Foto-Speicher (IndexedDB) ---------- */
+const idb=new Promise((res,rej)=>{const r=indexedDB.open('hochzeit',1);r.onupgradeneeded=()=>r.result.createObjectStore('blobs');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function idbOp(mode,fn){const db=await idb;return new Promise((res,rej)=>{const tx=db.transaction('blobs',mode);const r=fn(tx.objectStore('blobs'));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error)})}
+const idbGet=k=>idbOp('readonly',s=>s.get(k));
+const idbPut=(k,v)=>idbOp('readwrite',s=>s.put(v,k));
+const idbDel=k=>idbOp('readwrite',s=>s.delete(k));
+const idbKeys=()=>idbOp('readonly',s=>s.getAllKeys());
+const urlCache={};
+async function photoUrl(id){if(urlCache[id])return urlCache[id];const b=await idbGet(id);if(!b)return null;return urlCache[id]=URL.createObjectURL(b)}
+async function compress(file){
+  try{
+    const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
+    const max=2000,sc=Math.min(1,max/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.82));
+  }catch(e){return file}
+}
+
+/* ---------- Formular-Dialog ---------- */
+const dlg=$('#dlg'),form=$('#dlgForm');
+function fieldHtml(f,v){
+  const id='f_'+f.k;
+  if(f.t==='check')return `<label class="cb"><input type="checkbox" id="${id}" ${v?'checked':''}>${esc(f.l)}</label>`;
+  let inp;
+  if(f.t==='select')inp=`<select id="${id}">${f.o.map(([val,lab])=>`<option value="${esc(val)}" ${val===v?'selected':''}>${esc(lab)}</option>`).join('')}</select>`;
+  else if(f.t==='area')inp=`<textarea id="${id}">${esc(v)}</textarea>`;
+  else inp=`<input id="${id}" type="${f.t}" ${f.t==='number'?'inputmode="decimal" step="any"':''} value="${esc(v)}" ${f.req?'required':''}>`;
+  return `<label for="${id}">${esc(f.l)}</label>${inp}`;
+}
+function openForm({title,fields,item,onSave,onDelete,html='',extra=[]}){
+  form.innerHTML=`<h3>${esc(title)}</h3>${html}${fields.map(f=>fieldHtml(f,item[f.k])).join('')}
+  <div class="btns" style="margin-top:18px">${extra.map((x,i)=>`<button type="button" class="btn sec" data-x="${i}">${esc(x.label)}</button>`).join('')}
+  ${onDelete?'<button type="button" class="btn danger" data-del>Löschen</button>':''}
+  <span style="flex:1"></span><button type="button" class="btn sec" data-cancel>Abbrechen</button><button class="btn">Speichern</button></div>`;
+  form.onsubmit=e=>{e.preventDefault();const v={};for(const f of fields){const el=$('#f_'+f.k);v[f.k]=f.t==='check'?el.checked:f.t==='number'?(el.value===''?'':+el.value):el.value.trim()}onSave(v);dlg.close();render()};
+  form.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-cancel'))dlg.close();
+    else if(b.hasAttribute('data-del')){if(confirm('Wirklich löschen?')){onDelete();dlg.close();render()}}
+    else if(b.dataset.x)extra[+b.dataset.x].fn();};
+  dlg.showModal();
+}
+const DEFS={
+  tasks:{title:'Aufgabe',fields:()=>[{k:'title',l:'Aufgabe',t:'text',req:1},{k:'period',l:'Zeitraum',t:'select',o:PERIODS.map(p=>[p[0],p[1]])},{k:'who',l:'Wer kümmert sich?',t:'select',o:whoOpts()},{k:'done',l:'Erledigt',t:'check'},{k:'note',l:'Notiz',t:'area'}]},
+  expenses:{title:'Ausgabe',fields:()=>[{k:'title',l:'Posten',t:'text',req:1},{k:'cat',l:'Kategorie',t:'select',o:live('budgetCats').map(c=>[c.id,c.name])},{k:'amount',l:'Kosten (€)',t:'number'},{k:'paid',l:'Davon bezahlt (€)',t:'number'},{k:'due',l:'Fällig am',t:'date'},{k:'note',l:'Notiz',t:'area'}]},
+  budgetCats:{title:'Budget-Kategorie',fields:()=>[{k:'name',l:'Name',t:'text',req:1},{k:'planned',l:'Geplanter Betrag (€)',t:'number'}]},
+  guests:{title:'Gast',fields:()=>[{k:'name',l:'Name',t:'text',req:1},{k:'count',l:'Anzahl Personen',t:'number'},{k:'side',l:'Seite',t:'select',o:[['both','Gemeinsam'],['p1',n1()],['p2',n2()]]},{k:'group',l:'Gruppe',t:'select',o:[['Familie','Familie'],['Freunde','Freunde'],['Kolleg:innen','Kolleg:innen'],['Sonstige','Sonstige']]},{k:'status',l:'Status',t:'select',o:GSTAT},{k:'diet',l:'Essen / Allergien',t:'text'},{k:'note',l:'Notiz',t:'area'}]},
+  vendors:{title:'Dienstleister',fields:()=>[{k:'name',l:'Name / Firma',t:'text',req:1},{k:'category',l:'Bereich (z. B. Fotograf, DJ)',t:'text'},{k:'status',l:'Status',t:'select',o:VSTAT},{k:'price',l:'Preis (€)',t:'number'},{k:'contact',l:'Ansprechperson',t:'text'},{k:'phone',l:'Telefon',t:'tel'},{k:'email',l:'E-Mail',t:'email'},{k:'note',l:'Notiz',t:'area'}]},
+  timeline:{title:'Programmpunkt',fields:()=>[{k:'time',l:'Uhrzeit',t:'time'},{k:'title',l:'Was?',t:'text',req:1},{k:'place',l:'Wo?',t:'text'},{k:'note',l:'Notiz',t:'area'}]},
+};
+function edit(c,id,defaults={}){
+  const item=id?{...doc[c].find(x=>x.id===id)}:{id:uid(),...defaults};
+  openForm({title:(id?'':'Neu: ')+DEFS[c].title,fields:DEFS[c].fields(),item,onSave:v=>upsert(c,{...item,...v}),onDelete:id?()=>removeItem(c,id):null});
+}
+
+/* ---------- Ansichten ---------- */
+let tab='home',parent=null;const ui={taskFilter:'open',album:'all',guestQ:''};
+const TITLES={home:'Unsere Hochzeit',tasks:'Aufgaben',budget:'Budget',photos:'Fotos & Dokumente',more:'Mehr',guests:'Gästeliste',vendors:'Dienstleister',timeline:'Tagesablauf',settings:'Einstellungen'};
+function go(t,from=null){tab=t;parent=from;render();scrollTo(0,0)}
+const fab=(act)=>`<button class="fab" data-new="${act}" aria-label="Neu">+</button>`;
+
+const views={
+home(){
+  const m=doc.meta,ts=live('tasks'),done=ts.filter(t=>t.done).length,ex=live('expenses'),gs=live('guests');
+  const today=new Date();today.setHours(12,0,0,0);
+  const days=m.date?Math.round((new Date(m.date+'T12:00')-today)/864e5):null;
+  const names=(m.p1||m.p2)?`${esc(m.p1||'…')} & ${esc(m.p2||'…')}`:'Unsere Hochzeit';
+  const next=ts.filter(t=>!t.done).sort((a,b)=>periodIdx(a.period)-periodIdx(b.period)).slice(0,4);
+  const cost=sum(ex,e=>e.amount),paid=sum(ex,e=>e.paid);
+  const pers=sum(gs,g=>g.count||1),yes=sum(gs.filter(g=>g.status==='yes'),g=>g.count||1);
+  return `<div class="card hero"><div class="muted">${m.date?fmtDate(m.date+'T12:00'):'Noch kein Datum'}</div><div class="names">${names}</div>
+    ${days===null?`<button class="btn" data-go="settings">Namen & Datum eintragen</button>`:days>0?`<div class="big">${days}</div><div class="muted">Tage bis zum großen Tag</div>`:days===0?`<div class="big">Heute! 💍</div>`:`<div class="muted">Verheiratet seit ${-days} Tagen 💛</div>`}</div>
+  <div class="grid2">
+    <div class="stat" data-go="tasks"><span class="muted">Aufgaben</span><b>${done} / ${ts.length}</b><div class="bar"><i style="width:${ts.length?done/ts.length*100:0}%"></i></div></div>
+    <div class="stat" data-go="budget"><span class="muted">Budget verplant</span><b>${eur(cost)}</b><div class="bar ${cost>m.budget?'over':''}"><i style="width:${Math.min(100,m.budget?cost/m.budget*100:0)}%"></i></div><span class="muted">von ${eur(m.budget)} · bezahlt ${eur(paid)}</span></div>
+    <div class="stat" data-go="guests" data-from="home"><span class="muted">Gäste</span><b>${yes} / ${pers}</b><span class="muted">zugesagt</span></div>
+    <div class="stat" data-go="vendors" data-from="home"><span class="muted">Dienstleister</span><b>${live('vendors').filter(v=>v.status==='booked').length}</b><span class="muted">gebucht</span></div>
+  </div>
+  <h2>Als Nächstes</h2>
+  <div class="list">${next.length?next.map(taskRow).join(''):'<div class="empty">Alles erledigt 🎉</div>'}</div>`;
+},
+tasks(){
+  const f=ui.taskFilter;let ts=live('tasks');
+  if(f==='open')ts=ts.filter(t=>!t.done);else if(f==='done')ts=ts.filter(t=>t.done);else if(f==='p1'||f==='p2')ts=ts.filter(t=>t.who===f||t.who==='both');
+  const chips=[['open','Offen'],['all','Alle'],['done','Erledigt'],['p1',n1()],['p2',n2()]];
+  let h=`<div class="chips">${chips.map(([k,l])=>`<button data-tf="${k}" class="${f===k?'on':''}">${esc(l)}</button>`).join('')}</div>`;
+  for(const [p,label] of PERIODS){const g=ts.filter(t=>t.period===p);if(!g.length)continue;const d=deadline(p);
+    h+=`<h2>${label}${d&&p!=='pa'?` <span class="muted">· bis ${fmtDate(d)}</span>`:''}</h2><div class="list">${g.map(taskRow).join('')}</div>`}
+  if(!ts.length)h+='<div class="empty">Keine Aufgaben in dieser Ansicht.</div>';
+  return h+fab('tasks');
+},
+budget(){
+  const m=doc.meta,cats=live('budgetCats'),ex=live('expenses');
+  const cost=sum(ex,e=>e.amount),paid=sum(ex,e=>e.paid),planned=sum(cats,c=>c.planned);
+  let h=`<div class="card"><div class="grid2"><div><span class="muted">Gesamtbudget</span><b style="display:block;font-size:20px">${eur(m.budget)}</b></div><div><span class="muted">Noch frei</span><b style="display:block;font-size:20px" class="${m.budget-cost<0?'late':''}">${eur(m.budget-cost)}</b></div>
+    <div><span class="muted">Kosten gesamt</span><b style="display:block">${eur(cost)}</b></div><div><span class="muted">Schon bezahlt</span><b style="display:block">${eur(paid)}</b></div></div>
+    <div class="bar ${cost>m.budget?'over':''}"><i style="width:${Math.min(100,m.budget?cost/m.budget*100:0)}%"></i></div>
+    ${Math.abs(planned-m.budget)>1?`<p class="muted">Hinweis: In den Kategorien sind ${eur(planned)} verplant (Gesamtbudget ${eur(m.budget)}).</p>`:''}</div>`;
+  const known=new Set(cats.map(c=>c.id));
+  const groups=cats.map(c=>({c,items:ex.filter(e=>e.cat===c.id)}));
+  const orphan=ex.filter(e=>!known.has(e.cat));if(orphan.length)groups.push({c:{id:'',name:'Ohne Kategorie',planned:0},items:orphan});
+  h+='<div class="list">';
+  for(const {c,items} of groups){const s=sum(items,e=>e.amount),pd=sum(items,e=>e.paid);
+    h+=`<details><summary class="row"><div class="main"><div class="t">${esc(c.name)}</div><div class="bar ${s>c.planned&&c.planned?'over':''}"><i style="width:${c.planned?Math.min(100,s/c.planned*100):s?100:0}%"></i></div></div><div class="r">${eur(s)}<div class="s">von ${eur(c.planned)}</div></div></summary>
+    <div style="background:var(--bg);padding:4px 0">${items.map(e=>`<div class="row" data-edit="expenses:${e.id}"><div class="main"><div class="t">${esc(e.title)}</div><div class="s">${e.due?'fällig '+fmtDate(e.due)+' · ':''}${(+e.paid||0)>=(+e.amount||0)&&e.amount?'<span class="pill ok">bezahlt</span>':`bezahlt ${eur(e.paid)}`}</div></div><div class="r">${eur(e.amount)}</div></div>`).join('')}
+    <div class="btns" style="padding:4px 14px 10px">${c.id?`<button class="btn sec" data-new="expenses" data-cat="${c.id}">+ Ausgabe</button><button class="btn sec" data-edit="budgetCats:${c.id}">Kategorie bearbeiten</button>`:''}</div></div></details>`}
+  h+='</div><button class="btn sec block" data-new="budgetCats">+ Neue Kategorie</button>';
+  return h+fab('expenses');
+},
+photos(){
+  const a=ui.album;let ps=live('photos').sort((x,y)=>(y.date||0)-(x.date||0));if(a!=='all')ps=ps.filter(p=>p.album===a);
+  return `<div class="btns" style="margin:0 0 12px"><button class="btn" data-cam style="flex:1">📷 Scannen / Foto</button><button class="btn sec" data-gal style="flex:1">🖼️ Aus Galerie</button></div>
+  <div class="chips">${[['all','Alle'],...ALBUMS.map(x=>[x,x])].map(([k,l])=>`<button data-alb="${esc(k)}" class="${a===k?'on':''}">${esc(l)}</button>`).join('')}</div>
+  ${ps.length?`<div class="photos">${ps.map(p=>`<div data-photo="${p.id}" data-pid="${p.id}">⏳</div>`).join('')}</div>`:'<div class="empty">Noch keine Bilder. Scannt Verträge, Angebote oder sammelt Inspiration.</div>'}`;
+},
+more(){
+  const items=[['guests','👥','Gästeliste',`${live('guests').length} Einträge`],['vendors','🤝','Dienstleister',`${live('vendors').length} Kontakte`],['timeline','🕰️','Tagesablauf','Der Plan für den großen Tag'],['settings','⚙️','Einstellungen & Sync','Namen, Datum, Budget, Partner-Sync, Backup']];
+  return `<div class="list">${items.map(([k,i,t,s])=>`<div class="row" data-go="${k}" data-from="more"><span style="font-size:24px">${i}</span><div class="main"><div class="t">${t}</div><div class="s">${s}</div></div><span class="muted">›</span></div>`).join('')}</div>`;
+},
+guests(){
+  const gs=live('guests'),q=ui.guestQ.toLowerCase();
+  const list=gs.filter(g=>!q||(g.name||'').toLowerCase().includes(q)).sort((a,b)=>(a.name||'').localeCompare(b.name||'','de'));
+  const c=s=>sum(gs.filter(g=>g.status===s),g=>g.count||1);
+  return `<div class="grid2" style="margin-bottom:12px"><div class="stat"><span class="muted">Personen gesamt</span><b>${sum(gs,g=>g.count||1)}</b></div><div class="stat"><span class="muted">Zugesagt</span><b>${c('yes')}</b></div><div class="stat"><span class="muted">Offen</span><b>${c('open')}</b></div><div class="stat"><span class="muted">Abgesagt</span><b>${c('no')}</b></div></div>
+  <input class="search" id="gq" placeholder="Suchen…" value="${esc(ui.guestQ)}">
+  <div class="list">${list.length?list.map(g=>`<div class="row" data-edit="guests:${g.id}"><div class="main"><div class="t">${esc(g.name)}${(g.count||1)>1?` <span class="muted">(${g.count})</span>`:''}</div><div class="s">${esc(g.group||'')}${g.side&&g.side!=='both'?' · Seite '+esc(g.side==='p1'?n1():n2()):''}${g.diet?' · '+esc(g.diet):''}</div></div>${statusPill(g.status||'open',GSTAT)}</div>`).join(''):'<div class="empty">Noch keine Gäste eingetragen.</div>'}</div>`+fab('guests');
+},
+vendors(){
+  const vs=live('vendors').sort((a,b)=>(a.category||'').localeCompare(b.category||'','de'));
+  return `<div class="list">${vs.length?vs.map(v=>`<div class="row" data-edit="vendors:${v.id}"><div class="main"><div class="t">${esc(v.name)}</div><div class="s">${esc(v.category||'')}${v.price?' · '+eur(v.price):''}${v.phone?` · <a href="tel:${esc(v.phone)}" data-stop>📞 ${esc(v.phone)}</a>`:''}</div></div>${statusPill(v.status||'ask',VSTAT)}</div>`).join(''):'<div class="empty">Noch keine Dienstleister. Tragt Fotograf:in, Location, DJ & Co. ein.</div>'}</div>`+fab('vendors');
+},
+timeline(){
+  const ts=live('timeline').sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  return `<div class="list">${ts.length?ts.map(t=>`<div class="row" data-edit="timeline:${t.id}"><b style="width:52px">${esc(t.time||'')}</b><div class="main"><div class="t">${esc(t.title)}</div>${t.place||t.note?`<div class="s">${esc([t.place,t.note].filter(Boolean).join(' · '))}</div>`:''}</div></div>`).join(''):'<div class="empty">Noch kein Ablauf geplant.</div>'}</div>`+fab('timeline');
+},
+settings(){
+  const m=doc.meta,c=syncCfg();
+  return `<div class="card"><h3>Über euch</h3>
+    <label>Dein Name</label><input id="s_p1" value="${esc(m.p1)}"><label>Name deiner Partnerin / deines Partners</label><input id="s_p2" value="${esc(m.p2)}">
+    <label>Hochzeitsdatum</label><input id="s_date" type="date" value="${esc(m.date)}"><label>Gesamtbudget (€)</label><input id="s_budget" type="number" inputmode="decimal" value="${esc(m.budget)}">
+    <button class="btn block" data-savemeta>Speichern</button>
+    <button class="btn sec block" data-redistribute>Kategorien nach Standard-Prozenten neu verteilen</button></div>
+  <div class="card"><h3>Gemeinsam nutzen (Sync zwischen euren Handys)</h3>
+    <p class="muted">Ohne Sync bleiben alle Daten nur auf diesem Gerät. Für den Abgleich nutzt ihr ein privates GitHub-Repository (kostenlos) – auf beiden Handys dieselben drei Angaben eintragen.</p>
+    <label>GitHub-Benutzername</label><input id="s_owner" autocapitalize="off" autocorrect="off" value="${esc(c.owner||'')}">
+    <label>Name des privaten Daten-Repositorys</label><input id="s_repo" autocapitalize="off" autocorrect="off" placeholder="hochzeit-daten" value="${esc(c.repo||'')}">
+    <label>Zugangsschlüssel (Token)</label><input id="s_token" type="password" autocomplete="off" placeholder="${c.token?'•••••• gespeichert':'github_pat_…'}">
+    <button class="btn block" data-savesync>Verbinden & synchronisieren</button>
+    <div id="authBox" class="muted" style="margin-top:12px">…</div></div>
+  <div class="card"><h3>App-Sperre (PIN)</h3><p class="muted">${localStorage.getItem('hochzeit-pin')?'Die App ist auf diesem Gerät mit einer PIN geschützt.':'Schützt die App auf diesem Handy mit einer PIN (gilt nur für dieses Gerät).'}</p>
+    <label>Neue PIN (4–8 Ziffern)</label><input id="s_pin" type="password" inputmode="numeric" autocomplete="new-password">
+    <div class="btns"><button class="btn sec" data-setpin>PIN festlegen</button>${localStorage.getItem('hochzeit-pin')?'<button class="btn danger" data-delpin>PIN entfernen</button>':''}</div></div>
+  <div class="card"><h3>Backup</h3><p class="muted">Sichert Planung, Budget, Gäste usw. als Datei (Fotos nicht enthalten).</p>
+    <div class="btns"><button class="btn sec" data-export>Backup speichern</button><button class="btn sec" data-import>Backup einspielen</button></div></div>
+  <div class="card"><button class="btn danger block" data-reset>Alles auf diesem Gerät zurücksetzen</button></div>`;
+},
+};
+function statusPill(s,opts){const l=(opts.find(o=>o[0]===s)||opts[0])[1];const cls={yes:'ok',booked:'ok',no:'no',open:'wait',ask:'wait',offer:'wait'}[s]||'';return `<span class="pill ${cls}">${esc(l)}</span>`}
+function taskRow(t){const d=deadline(t.period);const late=!t.done&&d&&d<new Date()&&t.period!=='pa';
+  return `<div class="row ${t.done?'done':''}" data-edit="tasks:${t.id}"><div class="chk ${t.done?'on':''}" data-toggle="${t.id}">${t.done?'✓':''}</div><div class="main"><div class="t">${esc(t.title)}</div><div class="s ${late?'late':''}">${t.who&&t.who!=='both'?esc(whoLabel(t.who)):'Wir beide'}${late?' · überfällig':''}${t.note?' · 📝':''}</div></div></div>`}
+
+function render(){
+  $('#view').innerHTML=views[tab]();
+  $('#title').textContent=tab==='home'&&(doc.meta.p1||doc.meta.p2)?`${doc.meta.p1||'…'} & ${doc.meta.p2||'…'}`:TITLES[tab];
+  $('#back').style.display=parent?'block':'none';
+  const navTab=['guests','vendors','timeline','settings'].includes(tab)?(parent||'more'):tab;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===navTab));
+  if(tab==='photos')hydratePhotos();
+  if(tab==='settings')renderAuth();
+  const gq=$('#gq');if(gq)gq.oninput=()=>{ui.guestQ=gq.value;const pos=gq.selectionStart;render();const n=$('#gq');n.focus();n.setSelectionRange(pos,pos)};
+}
+async function hydratePhotos(){for(const el of document.querySelectorAll('[data-pid]')){const u=await photoUrl(el.dataset.pid);if(u){el.style.backgroundImage=`url("${u}")`;el.textContent=''}else el.textContent='☁️ lädt…'}}
+
+/* ---------- Klicks ---------- */
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.tab)};
+$('#back').onclick=()=>go(parent||'more');
+$('#view').onclick=async e=>{
+  const t=e.target;if(t.closest('[data-stop]'))return;
+  const el=s=>t.closest(s);let x;
+  if(x=el('[data-toggle]')){e.stopPropagation();const it=doc.tasks.find(k=>k.id===x.dataset.toggle);upsert('tasks',{...it,done:!it.done});render();return}
+  if(x=el('[data-go]'))return go(x.dataset.go,x.dataset.from||(['guests','vendors','timeline','settings'].includes(x.dataset.go)?'more':null));
+  if(x=el('[data-tf]')){ui.taskFilter=x.dataset.tf;return render()}
+  if(x=el('[data-alb]')){ui.album=x.dataset.alb;return render()}
+  if(x=el('[data-new]')){const c=x.dataset.new;const d={tasks:{period:'p12',who:'both',done:false},expenses:{cat:x.dataset.cat||(live('budgetCats')[0]||{}).id},guests:{count:1,status:'open',side:'both',group:'Familie'},vendors:{status:'ask'},budgetCats:{planned:0}}[c]||{};return edit(c,null,d)}
+  if(x=el('[data-edit]')){if(t.closest('summary'))return;const [c,id]=x.dataset.edit.split(':');return edit(c,id)}
+  if(x=el('[data-photo]'))return openPhoto(x.dataset.photo);
+  if(el('[data-cam]'))return $('#camIn').click();
+  if(el('[data-gal]'))return $('#galIn').click();
+  if(el('[data-savemeta]')){setMeta({p1:$('#s_p1').value.trim(),p2:$('#s_p2').value.trim(),date:$('#s_date').value,budget:+$('#s_budget').value||0});toast('Gespeichert');return render()}
+  if(el('[data-redistribute]')){if(!confirm('Geplante Beträge aller Standard-Kategorien anhand des Gesamtbudgets neu berechnen?'))return;for(const c of live('budgetCats'))if(c.pct)upsert('budgetCats',{...c,planned:Math.round(doc.meta.budget*c.pct/100)});return render()}
+  if(el('[data-savesync]')){const old=syncCfg();const token=$('#s_token').value.trim()||old.token||'';
+    localStorage.setItem('hochzeit-gh',JSON.stringify({owner:$('#s_owner').value.trim(),repo:$('#s_repo').value.trim(),token}));
+    if(!syncReady())return alert('Bitte alle drei Felder ausfüllen.');return syncNow(true)}
+  if(el('[data-logout]')){if(!confirm('Verbindung auf diesem Gerät trennen? Die Daten bleiben erhalten.'))return;localStorage.removeItem('hochzeit-gh');setStatus('lokal');return render()}
+  if(el('[data-syncnow]'))return syncNow(true);
+  if(el('[data-setpin]')){const p=$('#s_pin').value.trim();if(!/^\d{4,8}$/.test(p))return alert('Bitte 4 bis 8 Ziffern eingeben.');localStorage.setItem('hochzeit-pin',await pinHash(p));toast('PIN gespeichert');return render()}
+  if(el('[data-delpin]')){if(confirm('PIN-Sperre entfernen?')){localStorage.removeItem('hochzeit-pin');render()}return}
+  if(el('[data-export]')){const b=new Blob([JSON.stringify(doc,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='hochzeit-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();return}
+  if(el('[data-import]'))return $('#impIn').click();
+  if(el('[data-reset]')){if(confirm('Wirklich ALLE Daten auf diesem Gerät löschen? (Daten im Sync bleiben erhalten)')){localStorage.removeItem(KEY);indexedDB.deleteDatabase('hochzeit');location.reload()}}
+};
+$('#impIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!d.meta)throw 0;doc=merge(doc,d);COLS.forEach(c=>doc[c]=doc[c]||[]);save();render();toast('Backup eingespielt')}catch(err){alert('Die Datei ist kein gültiges Backup.')}};
+async function addFiles(files){
+  for(const f of files){const blob=await compress(f);const id=uid();await idbPut(id,blob);upsert('photos',{id,caption:'',album:ui.album==='all'?'Inspiration':ui.album,date:now()})}
+  render();
+}
+$('#camIn').onchange=e=>{const fs=[...e.target.files];e.target.value='';addFiles(fs)};
+$('#galIn').onchange=e=>{const fs=[...e.target.files];e.target.value='';addFiles(fs)};
+async function openPhoto(id){
+  const p=doc.photos.find(x=>x.id===id),u=await photoUrl(id);
+  openForm({title:'Bild',item:{...p},html:u?`<img class="bigimg" src="${u}" alt="">`:'<p class="muted">Bild wird noch synchronisiert…</p>',
+    fields:[{k:'caption',l:'Beschreibung',t:'text'},{k:'album',l:'Album',t:'select',o:ALBUMS.map(a=>[a,a])}],
+    onSave:v=>upsert('photos',{...p,...v}),onDelete:()=>{removeItem('photos',id);idbDel(id)},
+    extra:u?[{label:'Teilen / Speichern',fn:async()=>{const b=await idbGet(id);const file=new File([b],(p.caption||'foto')+'.jpg',{type:'image/jpeg'});
+      if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});else{const a=document.createElement('a');a.href=u;a.download=file.name;a.click()}}}]:[]});
+}
+function toast(msg){const d=document.createElement('div');d.textContent=msg;d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));background:#2e2a27;color:#fff;padding:10px 16px;border-radius:20px;z-index:20;font-size:14px';document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+
+/* ---------- Sync über ein privates GitHub-Repository (optional) ---------- */
+let syncTimer=null,syncing=false;
+const syncCfg=()=>{try{return JSON.parse(localStorage.getItem('hochzeit-gh')||'{}')}catch(e){return {}}};
+const syncReady=()=>{const c=syncCfg();return !!(c.owner&&c.repo&&c.token)};
+function gh(path,opt={}){
+  const c=syncCfg();
+  return fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${path}`,{cache:'no-store',method:opt.method||'GET',body:opt.body,
+    headers:{Authorization:'Bearer '+c.token,Accept:opt.raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});
+}
+async function ghErr(r){
+  if(r.status===401)return 'Der Zugangsschlüssel (Token) ist ungültig oder abgelaufen.';
+  if(r.status===403)return 'Der Schlüssel hat keine Schreibrechte auf das Repository (Contents: Read and write).';
+  if(r.status===404)return 'Repository nicht gefunden – Benutzername, Repository-Name und Zugriff des Schlüssels prüfen.';
+  let m='';try{m=(await r.json()).message}catch(e){}return 'GitHub-Fehler '+r.status+(m?': '+m:'');
+}
+function bytesToB64(b){let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)}
+const strToB64=s=>bytesToB64(new TextEncoder().encode(s));
+const b64ToStr=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function pullDoc(){
+  const r=await gh('data.json');
+  if(r.status===404){const c=syncCfg();const t=await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}`,{cache:'no-store',headers:{Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json'}});if(!t.ok)throw new Error(await ghErr(t));return {remote:null,sha:null}}
+  if(!r.ok)throw new Error(await ghErr(r));
+  const j=await r.json();
+  const text=j.content?b64ToStr(j.content):await (await gh('data.json',{raw:true})).text();
+  return {remote:JSON.parse(text),sha:j.sha};
+}
+function setStatus(s){$('#syncBtn').textContent={lokal:'nur lokal',run:'⟳ Sync…',ok:'☁️ aktuell',err:'⚠️ Sync-Fehler',offline:'offline'}[s]||s}
+function scheduleSync(){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(false),2500)}
+async function syncNow(manual){
+  if(syncing)return;
+  if(!syncReady()){setStatus('lokal');if(manual)go('settings','more');return}
+  if(!navigator.onLine){setStatus('offline');return}
+  syncing=true;setStatus('run');
+  try{
+    const keys=new Set(await idbKeys());
+    // 1) neue lokale Fotos hochladen
+    for(const p of doc.photos)if(!p.deleted&&!p.remote&&keys.has(p.id)){
+      const blob=await idbGet(p.id);
+      const r=await gh('photos/'+p.id+'.jpg',{method:'PUT',body:JSON.stringify({message:'Foto hinzugefügt',content:bytesToB64(new Uint8Array(await blob.arrayBuffer()))})});
+      if(r.ok||r.status===422){p.remote=true;p.updatedAt=now()}else throw new Error(await ghErr(r));
+    }
+    persist();
+    // 2) Planungsdaten abgleichen (bei gleichzeitigen Änderungen bis zu 3 Versuche)
+    const before=JSON.stringify(doc);
+    for(let i=0;;i++){
+      const {remote,sha}=await pullDoc();
+      doc=merge(doc,remote);persist();
+      const body=JSON.stringify(doc);
+      if(remote&&JSON.stringify(remote)===body)break;
+      const r=await gh('data.json',{method:'PUT',body:JSON.stringify({message:'Planung aktualisiert',content:strToB64(body),...(sha?{sha}:{})})});
+      if(r.ok)break;
+      if((r.status!==409&&r.status!==422)||i>=2)throw new Error(await ghErr(r));
+    }
+    // 3) fehlende Fotos laden, gelöschte entfernen
+    const purged=new Set(JSON.parse(localStorage.getItem('hochzeit-purged')||'[]'));
+    for(const p of doc.photos){
+      const path='photos/'+p.id+'.jpg';
+      if(p.deleted){
+        if(keys.has(p.id))await idbDel(p.id);
+        if(!purged.has(p.id)){const r=await gh(path);if(r.ok){const j=await r.json();await gh(path,{method:'DELETE',body:JSON.stringify({message:'Foto gelöscht',sha:j.sha})})}if(r.ok||r.status===404)purged.add(p.id)}
+      }else if(p.remote&&!keys.has(p.id)){const r=await gh(path,{raw:true});if(r.ok)await idbPut(p.id,await r.blob())}
+    }
+    localStorage.setItem('hochzeit-purged',JSON.stringify([...purged]));
+    localStorage.setItem('hochzeit-lastsync',String(now()));
+    setStatus('ok');if(manual)toast('Synchronisiert');
+    if((JSON.stringify(doc)!==before||tab==='photos'||tab==='settings')&&!dlg.open)render();
+  }catch(e){console.error(e);setStatus(navigator.onLine?'err':'offline');if(manual)alert('Sync-Fehler: '+(e.message||e))}
+  finally{syncing=false}
+}
+function renderAuth(){
+  const box=$('#authBox');if(!box)return;
+  const t=+localStorage.getItem('hochzeit-lastsync');
+  box.innerHTML=!syncReady()?'Noch keine Verbindung eingetragen – die Daten bleiben nur auf diesem Gerät.'
+    :`Verbunden mit <b>${esc(syncCfg().owner)}/${esc(syncCfg().repo)}</b>${t?'<br>Zuletzt abgeglichen: '+new Date(t).toLocaleString('de-DE'):''}
+      <div class="btns"><button class="btn" data-syncnow>Jetzt synchronisieren</button><button class="btn sec" data-logout>Verbindung trennen</button></div>`;
+}
+$('#syncBtn').onclick=()=>syncNow(true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow(false)});
+addEventListener('online',()=>syncNow(false));
+
+/* ---------- PIN-Sperre ---------- */
+async function pinHash(p){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('hochzeit:'+p));return bytesToB64(new Uint8Array(h))}
+let hiddenAt=0;
+function lockScreen(){
+  if(!localStorage.getItem('hochzeit-pin')||$('#lock'))return;
+  const d=document.createElement('div');d.id='lock';
+  d.style.cssText='position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center';
+  d.innerHTML='<div style="font-size:48px">💍</div><h2>Unsere Hochzeit</h2><p class="muted">Bitte PIN eingeben</p><input id="lockPin" type="password" inputmode="numeric" autocomplete="off" style="max-width:220px;text-align:center;font-size:24px;letter-spacing:6px"><button class="btn" id="lockGo" style="margin-top:14px;min-width:220px">Öffnen</button><p id="lockErr" class="late" style="min-height:20px"></p>';
+  document.body.appendChild(d);
+  const tryUnlock=async()=>{if(await pinHash($('#lockPin').value.trim())===localStorage.getItem('hochzeit-pin'))d.remove();else{$('#lockErr').textContent='Falsche PIN';$('#lockPin').value=''}};
+  $('#lockGo').onclick=tryUnlock;$('#lockPin').onkeydown=e=>{if(e.key==='Enter')tryUnlock()};
+  setTimeout(()=>$('#lockPin')&&$('#lockPin').focus(),100);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hiddenAt=now();else if(hiddenAt&&now()-hiddenAt>5*60e3)lockScreen()});
+
+/* ---------- Start ---------- */
+lockScreen();
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+persist();render();syncNow(false);
+</script>
+</body>
+</html>
