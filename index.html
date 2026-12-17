@@ -56,6 +56,7 @@ h3{margin:0 0 8px;font-size:16px}
 .chips button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 12px;font-size:14px;white-space:nowrap;color:var(--ink)}
 .chips button.on{background:var(--rose);border-color:var(--rose);color:#fff}
 .fab{position:fixed;right:18px;bottom:calc(78px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:var(--rose);color:#fff;font-size:30px;box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:4}
+.fab.voice{right:84px;background:var(--rose-soft);color:var(--ink);font-size:24px;border:1px solid var(--line)}
 .btn{border:0;border-radius:12px;padding:11px 16px;font-size:15px;background:var(--rose);color:#fff;font-weight:600}
 .btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .btn.danger{background:none;color:var(--warn);border:1px solid #efc9c0}
@@ -76,6 +77,9 @@ dialog h3{font:600 20px Georgia,serif}
 details>summary{list-style:none}details>summary::-webkit-details-marker{display:none}
 .empty{text-align:center;color:var(--muted);padding:26px 10px}
 .search{margin-bottom:10px}
+.mic{margin-top:6px;border:1px solid var(--line);background:var(--sage-soft);color:var(--ink);border-radius:20px;padding:7px 14px;font-size:14px}
+.mic.on{background:var(--warn);border-color:var(--warn);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.7}}
 </style>
 </head>
 <body>
@@ -105,9 +109,12 @@ const fmtDate=d=>d?new Date(d).toLocaleDateString('de-DE',{day:'2-digit',month:'
 
 /* ---------- Daten ---------- */
 const KEY='hochzeit-doc-v1';
-const COLS=['tasks','expenses','budgetCats','guests','vendors','timeline','photos','sales'];
+const COLS=['tasks','expenses','budgetCats','guests','vendors','timeline','photos','sales','buffet'];
 const PERIODS=[['p12','12+ Monate vorher',12],['p9','12–9 Monate vorher',9],['p6','9–6 Monate vorher',6],['p3','6–3 Monate vorher',3],['p1','3–1 Monat vorher',1],['pw','Letzte 4 Wochen',.25],['pd','Am Hochzeitstag',0],['pa','Nach der Hochzeit',-1]];
-const ALBUMS=['Inspiration','Dokumente & Verträge','Erinnerungen','Sonstiges'];
+const ALBUMS=['Inspiration','Buffet: Sektempfang','Buffet: Dinner','Dokumente & Verträge','Erinnerungen','Sonstiges'];
+const BPARTS=[['sekt','🥂 Sektempfang'],['dinner','🍽️ Dinner']];
+const BSTAT=[['idea','💡 Idee'],['yes','⭐ Fest eingeplant'],['no','✗ Verworfen']];
+const SUBS=['guests','vendors','timeline','buffet','sales','settings'];
 const VSTAT=[['ask','angefragt'],['offer','Angebot erhalten'],['booked','gebucht'],['no','abgesagt']];
 const GSTAT=[['open','offen'],['yes','zugesagt'],['no','abgesagt']];
 
@@ -130,7 +137,7 @@ function seed(){
     timeline:[['13:00','Standesamtliche / freie Trauung'],['14:00','Sektempfang & Gratulation'],['15:00','Paarshooting'],['16:00','Kaffee & Kuchen'],['18:30','Abendessen'],['21:00','Eröffnungstanz & Party']].map(([time,title],i)=>({id:'z'+(i+1),time,title,updatedAt:1})),
     photos:[]};
 }
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.meta){COLS.forEach(c=>d[c]=d[c]||[]);return d}}catch(e){}return seed()}
+function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!d||!d.meta)d=seed();COLS.forEach(c=>d[c]=d[c]||[]);return d}
 let doc=load();
 function persist(){localStorage.setItem(KEY,JSON.stringify(doc))}
 function save(){persist();scheduleSync()}
@@ -183,7 +190,20 @@ function fieldHtml(f,v){
   if(f.t==='select')inp=`<select id="${id}">${f.o.map(([val,lab])=>`<option value="${esc(val)}" ${val===v?'selected':''}>${esc(lab)}</option>`).join('')}</select>`;
   else if(f.t==='area')inp=`<textarea id="${id}">${esc(v)}</textarea>`;
   else inp=`<input id="${id}" type="${f.t}" ${f.t==='number'?'inputmode="decimal" step="any"':''} value="${esc(v)}" ${f.req?'required':''}>`;
-  return `<label for="${id}">${esc(f.l)}</label>${inp}`;
+  return `<label for="${id}">${esc(f.l)}</label>${inp}${(f.mic||f.t==='text'||f.t==='area')?`<button type="button" class="mic" data-mic="${id}">🎤 Einsprechen</button>`:''}`;
+}
+/* ---------- Spracheingabe (Diktieren in ein Feld) ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+const micHint='Spracheingabe klappt hier leider nicht direkt. Tipp: Tippe ins Feld und nutze das 🎤-Symbol auf deiner Handy-Tastatur.';
+function dictate(fieldId,btn){
+  if(rec){rec.stop();return}
+  if(!SR){alert(micHint);$('#'+fieldId).focus();return}
+  const el=$('#'+fieldId);rec=new SR();rec.lang='de-DE';rec.interimResults=false;rec.continuous=true;
+  btn.textContent='⏹ Fertig gesprochen';btn.classList.add('on');
+  rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal){const t=e.results[i][0].transcript.trim();if(t)el.value=(el.value.trim()?el.value.trim()+' ':'')+t}};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('Bitte erlaube der App den Mikrofon-Zugriff. '+micHint)};
+  rec.onend=()=>{rec=null;btn.textContent='🎤 Einsprechen';btn.classList.remove('on')};
+  try{rec.start()}catch(err){rec=null;alert(micHint)}
 }
 function openForm({title,fields,item,onSave,onDelete,html='',extra=[]}){
   form.innerHTML=`<h3>${esc(title)}</h3>${html}${fields.map(f=>fieldHtml(f,item[f.k])).join('')}
@@ -194,28 +214,31 @@ function openForm({title,fields,item,onSave,onDelete,html='',extra=[]}){
   form.onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-cancel'))dlg.close();
     else if(b.hasAttribute('data-del')){if(confirm('Wirklich löschen?')){onDelete();dlg.close();render()}}
+    else if(b.dataset.mic)dictate(b.dataset.mic,b);
     else if(b.dataset.x)extra[+b.dataset.x].fn();};
   dlg.showModal();
 }
+dlg.addEventListener('close',()=>{if(rec)rec.stop()});
 const DEFS={
   tasks:{title:'Aufgabe',fields:()=>[{k:'title',l:'Aufgabe',t:'text',req:1},{k:'period',l:'Zeitraum',t:'select',o:PERIODS.map(p=>[p[0],p[1]])},{k:'who',l:'Wer kümmert sich?',t:'select',o:whoOpts()},{k:'done',l:'Erledigt',t:'check'},{k:'note',l:'Notiz',t:'area'}]},
   expenses:{title:'Ausgabe',fields:()=>[{k:'title',l:'Posten',t:'text',req:1},{k:'cat',l:'Kategorie',t:'select',o:live('budgetCats').map(c=>[c.id,c.name])},{k:'amount',l:'Kosten (€)',t:'number'},{k:'paid',l:'Davon bezahlt (€)',t:'number'},{k:'due',l:'Fällig am',t:'date'},{k:'note',l:'Notiz',t:'area'}]},
   budgetCats:{title:'Budget-Kategorie',fields:()=>[{k:'name',l:'Name',t:'text',req:1},{k:'planned',l:'Geplanter Betrag (€)',t:'number'}]},
   guests:{title:'Gast',fields:()=>[{k:'name',l:'Name',t:'text',req:1},{k:'count',l:'Anzahl Personen',t:'number'},{k:'side',l:'Seite',t:'select',o:[['both','Gemeinsam'],['p1',n1()],['p2',n2()]]},{k:'group',l:'Gruppe',t:'select',o:[['Familie','Familie'],['Freunde','Freunde'],['Kolleg:innen','Kolleg:innen'],['Sonstige','Sonstige']]},{k:'status',l:'Status',t:'select',o:GSTAT},{k:'diet',l:'Essen / Allergien',t:'text'},{k:'note',l:'Notiz',t:'area'}]},
   vendors:{title:'Dienstleister',fields:()=>[{k:'name',l:'Name / Firma',t:'text',req:1},{k:'category',l:'Bereich (z. B. Fotograf, DJ)',t:'text'},{k:'status',l:'Status',t:'select',o:VSTAT},{k:'price',l:'Preis (€)',t:'number'},{k:'contact',l:'Ansprechperson',t:'text'},{k:'phone',l:'Telefon',t:'tel'},{k:'email',l:'E-Mail',t:'email'},{k:'note',l:'Notiz',t:'area'}]},
+  buffet:{title:'Buffet-Idee',fields:()=>[{k:'part',l:'Für',t:'select',o:BPARTS},{k:'title',l:'Idee (kurz)',t:'text',mic:1},{k:'note',l:'Notizen / Details',t:'area',mic:1},{k:'link',l:'Link (z. B. Rezept, Pinterest)',t:'url'},{k:'status',l:'Status',t:'select',o:BSTAT}]},
   sales:{title:'Hemd',fields:()=>[{k:'title',l:'Was? (z. B. Hemd blau, Gr. M)',t:'text',req:1},{k:'status',l:'Status',t:'select',o:[['open','noch im Angebot'],['sold','verkauft']]},{k:'price',l:'Preis (€)',t:'number'},{k:'date',l:'Verkauft am',t:'date'},{k:'platform',l:'Verkauft über',t:'text'},{k:'note',l:'Notiz (z. B. Käufer:in)',t:'area'}]},
   timeline:{title:'Programmpunkt',fields:()=>[{k:'time',l:'Uhrzeit',t:'time'},{k:'title',l:'Was?',t:'text',req:1},{k:'place',l:'Wo?',t:'text'},{k:'note',l:'Notiz',t:'area'}]},
 };
 function edit(c,id,defaults={}){
   const item=id?{...doc[c].find(x=>x.id===id)}:{id:uid(),...defaults};
-  openForm({title:(id?'':'Neu: ')+DEFS[c].title,fields:DEFS[c].fields(),item,onSave:v=>upsert(c,{...item,...v}),onDelete:id?()=>removeItem(c,id):null});
+  openForm({title:(id?'':'Neu: ')+DEFS[c].title,fields:DEFS[c].fields(),item,onSave:v=>{if(c==='buffet'&&!v.title){if(!v.note&&!v.link)return;v.title=(v.note||v.link).split(/[.!?\n]/)[0].slice(0,60)}upsert(c,{...item,...v})},onDelete:id?()=>removeItem(c,id):null});
 }
 
 /* ---------- Ansichten ---------- */
-let tab='home',parent=null;const ui={taskFilter:'open',album:'all',guestQ:''};
-const TITLES={home:'Unsere Hochzeit',tasks:'Aufgaben',budget:'Budget',photos:'Fotos & Dokumente',more:'Mehr',guests:'Gästeliste',vendors:'Dienstleister',timeline:'Tagesablauf',sales:'Spenden – Babsi & Andi',settings:'Einstellungen'};
+let tab='home',parent=null;const ui={taskFilter:'open',album:'all',guestQ:'',bpart:'sekt'};
+const TITLES={home:'Unsere Hochzeit',tasks:'Aufgaben',budget:'Budget',photos:'Fotos & Dokumente',more:'Mehr',guests:'Gästeliste',vendors:'Dienstleister',timeline:'Tagesablauf',sales:'Spenden – Babsi & Andi',buffet:'Buffet-Ideen',settings:'Einstellungen'};
 function go(t,from=null){tab=t;parent=from;render();scrollTo(0,0)}
-const fab=(act)=>`<button class="fab" data-new="${act}" aria-label="Neu">+</button>`;
+const fab=(act)=>`<button class="fab voice" data-new="${act}" data-voice="1" aria-label="Neu per Sprache">🎤</button><button class="fab" data-new="${act}" aria-label="Neu">+</button>`;
 
 const views={
 home(){
@@ -272,7 +295,7 @@ photos(){
   ${ps.length?`<div class="photos">${ps.map(p=>`<div data-photo="${p.id}" data-pid="${p.id}">⏳</div>`).join('')}</div>`:'<div class="empty">Noch keine Bilder. Scannt Verträge, Angebote oder sammelt Inspiration.</div>'}`;
 },
 more(){
-  const items=[['guests','👥','Gästeliste',`${live('guests').length} Einträge`],['vendors','🤝','Dienstleister',`${live('vendors').length} Kontakte`],['timeline','🕰️','Tagesablauf','Der Plan für den großen Tag'],['sales','👕','Spenden: Babsi & Andi Hemden',(()=>{const s=live('sales').filter(isSold);return `${s.length} verkauft · ${eur(sum(s,x=>x.price))}`})()],['settings','⚙️','Einstellungen & Sync','Namen, Datum, Budget, Partner-Sync, Backup']];
+  const items=[['guests','👥','Gästeliste',`${live('guests').length} Einträge`],['vendors','🤝','Dienstleister',`${live('vendors').length} Kontakte`],['timeline','🕰️','Tagesablauf','Der Plan für den großen Tag'],['buffet','🥂','Buffet-Ideen',`${live('buffet').filter(b=>b.status!=='no').length} Ideen für Sektempfang & Dinner`],['sales','👕','Spenden: Babsi & Andi Hemden',(()=>{const s=live('sales').filter(isSold);return `${s.length} verkauft · ${eur(sum(s,x=>x.price))}`})()],['settings','⚙️','Einstellungen & Sync','Namen, Datum, Budget, Partner-Sync, Backup']];
   return `<div class="list">${items.map(([k,i,t,s])=>`<div class="row" data-go="${k}" data-from="more"><span style="font-size:24px">${i}</span><div class="main"><div class="t">${t}</div><div class="s">${s}</div></div><span class="muted">›</span></div>`).join('')}</div>`;
 },
 guests(){
@@ -286,6 +309,15 @@ guests(){
 vendors(){
   const vs=live('vendors').sort((a,b)=>(a.category||'').localeCompare(b.category||'','de'));
   return `<div class="list">${vs.length?vs.map(v=>`<div class="row" data-edit="vendors:${v.id}"><div class="main"><div class="t">${esc(v.name)}</div><div class="s">${esc(v.category||'')}${v.price?' · '+eur(v.price):''}${v.phone?` · <a href="tel:${esc(v.phone)}" data-stop>📞 ${esc(v.phone)}</a>`:''}</div></div>${statusPill(v.status||'ask',VSTAT)}</div>`).join(''):'<div class="empty">Noch keine Dienstleister. Tragt Fotograf:in, Location, DJ & Co. ein.</div>'}</div>`+fab('vendors');
+},
+buffet(){
+  const p=ui.bpart,all=live('buffet').filter(b=>b.part===p);
+  const row=b=>`<div class="row" data-edit="buffet:${b.id}"><div class="chk ${b.status==='yes'?'on':''}" data-star="${b.id}" title="Fest einplanen">${b.status==='yes'?'★':''}</div><div class="main"><div class="t">${esc(b.title||'Idee')}</div>${b.note||b.link?`<div class="s">${b.link?'🔗 ':''}${esc((b.note||'').slice(0,90))}${(b.note||'').length>90?'…':''}</div>`:''}</div></div>`;
+  const grp=(st,h)=>{const g=all.filter(b=>(b.status||'idea')===st);return g.length?`<h2>${h} <span class="muted">(${g.length})</span></h2><div class="list">${g.map(row).join('')}</div>`:''};
+  return `<div class="chips">${BPARTS.map(([k,l])=>`<button data-bp="${k}" class="${p===k?'on':''}">${l} <span style="opacity:.7">${live('buffet').filter(b=>b.part===k&&b.status!=='no').length}</span></button>`).join('')}</div>
+  <button class="btn block" data-dictate style="margin:0 0 6px">🎤 Idee einsprechen</button>
+  <p class="muted" style="margin:4px 4px 0">Tippe auf den Kreis, um eine Idee als ⭐ fest eingeplant zu markieren. Fotos sammelst du unter Fotos → Album „Buffet: ${p==='sekt'?'Sektempfang':'Dinner'}“.</p>
+  ${all.length?grp('yes','⭐ Fest eingeplant')+grp('idea','💡 Ideen')+grp('no','✗ Verworfen'):`<div class="empty">Noch keine Ideen für ${p==='sekt'?'den Sektempfang':'das Dinner'}. Sprich einfach los oder tippe auf +.</div>`}`+fab('buffet');
 },
 sales(){
   const all=live('sales'),sold=all.filter(isSold).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),open=all.filter(s=>!isSold(s));
@@ -328,7 +360,7 @@ function render(){
   $('#view').innerHTML=views[tab]();
   $('#title').textContent=tab==='home'&&(doc.meta.p1||doc.meta.p2)?`${doc.meta.p1||'…'} & ${doc.meta.p2||'…'}`:TITLES[tab];
   $('#back').style.display=parent?'block':'none';
-  const navTab=['guests','vendors','timeline','sales','settings'].includes(tab)?(parent||'more'):tab;
+  const navTab=SUBS.includes(tab)?(parent||'more'):tab;
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===navTab));
   if(tab==='photos')hydratePhotos();
   if(tab==='settings')renderAuth();
@@ -342,12 +374,15 @@ $('#back').onclick=()=>go(parent||'more');
 $('#view').onclick=async e=>{
   const t=e.target;if(t.closest('[data-stop]'))return;
   const el=s=>t.closest(s);let x;
+  if(x=el('[data-star]')){e.stopPropagation();const it=doc.buffet.find(k=>k.id===x.dataset.star);upsert('buffet',{...it,status:it.status==='yes'?'idea':'yes'});return render()}
+  if(x=el('[data-bp]')){ui.bpart=x.dataset.bp;return render()}
+  if(el('[data-dictate]')){edit('buffet',null,{part:ui.bpart,status:'idea'});const b=form.querySelector('[data-mic="f_note"]');if(b)dictate('f_note',b);return}
   if(x=el('[data-sold]')){e.stopPropagation();const it=doc.sales.find(k=>k.id===x.dataset.sold);let p=prompt('Für wie viel € verkauft?',it.price||'');if(p===null)return;p=+String(p).replace(',','.')||0;upsert('sales',{...it,status:'sold',price:p,date:new Date().toISOString().slice(0,10)});toast('Als verkauft eingetragen');return render()}
   if(x=el('[data-toggle]')){e.stopPropagation();const it=doc.tasks.find(k=>k.id===x.dataset.toggle);upsert('tasks',{...it,done:!it.done});render();return}
-  if(x=el('[data-go]'))return go(x.dataset.go,x.dataset.from||(['guests','vendors','timeline','sales','settings'].includes(x.dataset.go)?'more':null));
+  if(x=el('[data-go]'))return go(x.dataset.go,x.dataset.from||(SUBS.includes(x.dataset.go)?'more':null));
   if(x=el('[data-tf]')){ui.taskFilter=x.dataset.tf;return render()}
   if(x=el('[data-alb]')){ui.album=x.dataset.alb;return render()}
-  if(x=el('[data-new]')){const c=x.dataset.new;const d={tasks:{period:'p12',who:'both',done:false},expenses:{cat:x.dataset.cat||(live('budgetCats')[0]||{}).id},guests:{count:1,status:'open',side:'both',group:'Familie'},vendors:{status:'ask'},budgetCats:{planned:0},sales:{platform:'Vinted',status:'open'}}[c]||{};return edit(c,null,d)}
+  if(x=el('[data-new]')){const c=x.dataset.new;const d={tasks:{period:'p12',who:'both',done:false},expenses:{cat:x.dataset.cat||(live('budgetCats')[0]||{}).id},guests:{count:1,status:'open',side:'both',group:'Familie'},vendors:{status:'ask'},budgetCats:{planned:0},sales:{platform:'Vinted',status:'open'},buffet:{part:ui.bpart==='all'?'sekt':ui.bpart,status:'idea'}}[c]||{};edit(c,null,d);if(x.dataset.voice){const b=form.querySelector('[data-mic]');if(b)dictate(b.dataset.mic,b)}return}
   if(x=el('[data-edit]')){if(t.closest('summary'))return;const [c,id]=x.dataset.edit.split(':');return edit(c,id)}
   if(x=el('[data-photo]'))return openPhoto(x.dataset.photo);
   if(el('[data-cam]'))return $('#camIn').click();

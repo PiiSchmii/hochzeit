@@ -1,5 +1,5 @@
 // Offline-Cache für die Hochzeits-App
-const CACHE = 'hochzeit-v5';
+const CACHE = 'hochzeit-v6';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
