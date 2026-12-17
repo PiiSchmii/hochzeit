@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#faf7f2">
+<meta name="theme-color" content="#fbf9f5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,10 +13,11 @@
 <link rel="icon" href="icon-192.png">
 <title>Unsere Hochzeit</title>
 <style>
-:root{--bg:#faf7f2;--card:#fff;--ink:#2e2a27;--muted:#8b817a;--line:#ece5dc;--rose:#b4787a;--rose-soft:#f4e6e4;--sage:#7f9170;--sage-soft:#e8eee2;--warn:#c0563f;--r:16px}
+:root{--bg:#fbf9f5;--card:#fff;--ink:#2f3a34;--muted:#857e72;--line:#e9e1d3;--rose:#5f7f6f;--rose-soft:#efe6d6;--sage:#8ea999;--sage-soft:#e3ece6;--warn:#b5543c;--r:16px}
+/* Hochzeitsfarben: Eukalyptus (--rose/--sage), Beige (--rose-soft/--line), Weiß (--bg/--card) */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-header{position:sticky;top:0;z-index:5;background:rgba(250,247,242,.92);backdrop-filter:blur(8px);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:5;background:rgba(251,249,245,.92);backdrop-filter:blur(8px);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
 header h1{font:600 22px Georgia,"Times New Roman",serif;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #back{display:none;border:0;background:none;font-size:22px;color:var(--rose);padding:0 6px 0 0}
 #syncBtn{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:5px 10px;font-size:13px;color:var(--muted)}
@@ -49,7 +50,7 @@ h3{margin:0 0 8px;font-size:16px}
 .chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--sage);display:flex;align-items:center;justify-content:center;flex:none;color:#fff;font-size:15px}
 .chk.on{background:var(--sage)}
 .pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:var(--line);color:var(--ink)}
-.pill.ok{background:var(--sage-soft);color:#4c5e3f}.pill.no{background:#f6dcd6;color:var(--warn)}.pill.wait{background:#f5ecd6;color:#8a6a1e}
+.pill.ok{background:var(--sage-soft);color:#3f5b4d}.pill.no{background:#f6dcd6;color:var(--warn)}.pill.wait{background:#f5ecd6;color:#8a6a1e}
 .late{color:var(--warn)!important}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px}
 .chips button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 12px;font-size:14px;white-space:nowrap;color:var(--ink)}
@@ -66,7 +67,7 @@ textarea{min-height:80px;resize:vertical}
 label.cb{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px}
 label.cb input{width:22px;height:22px}
 dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw);max-height:90vh;background:var(--bg)}
-dialog::backdrop{background:rgba(40,30,25,.45)}
+dialog::backdrop{background:rgba(35,45,40,.45)}
 dialog form{padding:18px;overflow:auto;max-height:90vh}
 dialog h3{font:600 20px Georgia,serif}
 .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
@@ -379,7 +380,7 @@ async function openPhoto(id){
     extra:u?[{label:'Teilen / Speichern',fn:async()=>{const b=await idbGet(id);const file=new File([b],(p.caption||'foto')+'.jpg',{type:'image/jpeg'});
       if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});else{const a=document.createElement('a');a.href=u;a.download=file.name;a.click()}}}]:[]});
 }
-function toast(msg){const d=document.createElement('div');d.textContent=msg;d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));background:#2e2a27;color:#fff;padding:10px 16px;border-radius:20px;z-index:20;font-size:14px';document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+function toast(msg){const d=document.createElement('div');d.textContent=msg;d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));background:#2f3a34;color:#fff;padding:10px 16px;border-radius:20px;z-index:20;font-size:14px';document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
 
 /* ---------- Sync über ein privates GitHub-Repository (optional) ---------- */
 let syncTimer=null,syncing=false;
