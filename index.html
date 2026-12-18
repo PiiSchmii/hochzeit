@@ -78,6 +78,7 @@ details>summary{list-style:none}details>summary::-webkit-details-marker{display:
 .empty{text-align:center;color:var(--muted);padding:26px 10px}
 .search{margin-bottom:10px}
 .chips.sub button{font-size:13px;padding:5px 10px}
+.chips.sub.big{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chips.sub.big button{font-size:15px;padding:10px 6px;font-weight:600}
 .thumb{width:48px;height:48px;border-radius:10px;background:var(--line) center/cover;flex:none}
 .qa{display:flex;gap:4px;flex:none}.qa button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 8px;font-size:15px}
 .attbox{display:flex;flex-wrap:wrap;gap:6px}.attimg{width:76px;height:76px;border-radius:10px;background:var(--line) center/cover;position:relative}
@@ -250,7 +251,7 @@ const DEFS={
 };
 function edit(c,id,defaults={}){
   const item=id?{...doc[c].find(x=>x.id===id)}:{id:uid(),...defaults};
-  openForm({title:(id?'':'Neu: ')+DEFS[c].title,fields:DEFS[c].fields(),item,onSave:v=>{if((c==='buffet'||c==='deko')&&!v.title){if(!v.note&&!v.link&&!(item.pids||[]).length)return;v.title=(v.note||v.link)?(v.note||v.link).split(/[.!?\n]/)[0].slice(0,60):'Bild-Idee'}upsert(c,{...item,...v})},onDelete:id?()=>removeItem(c,id):null});
+  openForm({title:(id?'':'Neu: ')+DEFS[c].title,fields:DEFS[c].fields(),item,onSave:v=>{if((c==='buffet'||c==='deko')&&!v.title){if(!v.note&&!v.link&&!(item.pids||[]).length)return;v.title=(v.note||v.link)?(v.note||v.link).split(/[.!?\n]/)[0].slice(0,60):'Bild-Idee'}if(c==='tasks')v.doneAt=v.done?(item.done&&item.doneAt||now()):null;upsert(c,{...item,...v})},onDelete:id?()=>removeItem(c,id):null});
 }
 
 /* ---------- Ansichten ---------- */
@@ -280,13 +281,20 @@ home(){
   <div class="list">${next.length?next.map(taskRow).join(''):'<div class="empty">Alles erledigt 🎉</div>'}</div>`;
 },
 tasks(){
-  const f=ui.taskFilter;let ts=live('tasks');
-  if(f==='open')ts=ts.filter(t=>!t.done);else if(f==='done')ts=ts.filter(t=>t.done);else if(f==='p1'||f==='p2')ts=ts.filter(t=>t.who===f||t.who==='both');
-  const chips=[['open','Offen'],['all','Alle'],['done','Erledigt'],['p1',n1()],['p2',n2()]];
-  let h=`<div class="chips">${chips.map(([k,l])=>`<button data-tf="${k}" class="${f===k?'on':''}">${esc(l)}</button>`).join('')}</div>`;
-  for(const [p,label] of PERIODS){const g=ts.filter(t=>t.period===p);if(!g.length)continue;const d=deadline(p);
-    h+=`<h2>${label}${d&&p!=='pa'?` <span class="muted">· bis ${fmtDate(d)}</span>`:''}</h2><div class="list">${g.map(taskRow).join('')}</div>`}
-  if(!ts.length)h+='<div class="empty">Keine Aufgaben in dieser Ansicht.</div>';
+  const v=ui.taskFilter==='done'?'done':'open',w=ui.taskWho||'all';let all=live('tasks');
+  if(w!=='all')all=all.filter(t=>t.who===w||t.who==='both'||!t.who);
+  const open=all.filter(t=>!t.done),done=all.filter(t=>t.done);
+  let h=`<div class="chips sub big"><button data-tf="open" class="${v==='open'?'on':''}">📝 Zu erledigen (${open.length})</button><button data-tf="done" class="${v==='done'?'on':''}">✅ Erledigt (${done.length})</button></div>`
+   +`<div class="chips">${[['all','Alle'],['p1',n1()],['p2',n2()]].map(([k,l])=>`<button data-tw="${k}" class="${w===k?'on':''}">${esc(l)}</button>`).join('')}</div>`;
+  if(v==='open'){
+    for(const [p,label] of PERIODS){const g=open.filter(t=>t.period===p);if(!g.length)continue;const d=deadline(p);
+      h+=`<h2>${label}${d&&p!=='pa'?` <span class="muted">· bis ${fmtDate(d)}</span>`:''}</h2><div class="list">${g.map(taskRow).join('')}</div>`}
+    if(!open.length)h+='<div class="empty">🎉 Alles erledigt!</div>';
+  }else{
+    const ds=[...done].sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+    if(ds.length)h+=`<h2>Das haben wir schon geschafft</h2><div class="list">${ds.map(taskRow).join('')}</div>`;
+    else h+='<div class="empty">Noch nichts erledigt. Hakt Aufgaben ab, dann landen sie hier.</div>';
+  }
   return h+fab('tasks');
 },
 budget(){
@@ -403,7 +411,7 @@ function shopList(c,fix){
 }
 function statusPill(s,opts){const l=(opts.find(o=>o[0]===s)||opts[0])[1];const cls={yes:'ok',booked:'ok',no:'no',open:'wait',ask:'wait',offer:'wait'}[s]||'';return `<span class="pill ${cls}">${esc(l)}</span>`}
 function taskRow(t){const d=deadline(t.period);const late=!t.done&&d&&d<new Date()&&t.period!=='pa';
-  return `<div class="row ${t.done?'done':''}" data-edit="tasks:${t.id}"><div class="chk ${t.done?'on':''}" data-toggle="${t.id}">${t.done?'✓':''}</div><div class="main"><div class="t">${esc(t.title)}</div><div class="s ${late?'late':''}">${t.who&&t.who!=='both'?esc(whoLabel(t.who)):'Wir beide'}${late?' · überfällig':''}${t.note?' · 📝':''}</div></div></div>`}
+  return `<div class="row ${t.done?'done':''}" data-edit="tasks:${t.id}"><div class="chk ${t.done?'on':''}" data-toggle="${t.id}">${t.done?'✓':''}</div><div class="main"><div class="t">${esc(t.title)}</div><div class="s ${late?'late':''}">${t.who&&t.who!=='both'?esc(whoLabel(t.who)):'Wir beide'}${t.done&&t.doneAt?' · erledigt am '+new Date(t.doneAt).toLocaleDateString('de-DE'):''}${late?' · überfällig':''}${t.note?' · 📝':''}</div></div></div>`}
 
 function render(){
   $('#view').innerHTML=views[tab]();
@@ -434,9 +442,10 @@ $('#view').onclick=async e=>{
   if(x=el('[data-bp]')){ui.bpart=x.dataset.bp;return render()}
   if(el('[data-dictate]')){edit('buffet',null,{part:ui.bpart,status:'idea'});const b=form.querySelector('[data-mic="f_note"]');if(b)dictate('f_note',b);return}
   if(x=el('[data-sold]')){e.stopPropagation();const it=doc.sales.find(k=>k.id===x.dataset.sold);let p=prompt('Für wie viel € verkauft?',it.price||'');if(p===null)return;p=+String(p).replace(',','.')||0;upsert('sales',{...it,status:'sold',price:p,date:new Date().toISOString().slice(0,10)});toast('Als verkauft eingetragen');return render()}
-  if(x=el('[data-toggle]')){e.stopPropagation();const it=doc.tasks.find(k=>k.id===x.dataset.toggle);upsert('tasks',{...it,done:!it.done});render();return}
+  if(x=el('[data-toggle]')){e.stopPropagation();const it=doc.tasks.find(k=>k.id===x.dataset.toggle);const d=!it.done;upsert('tasks',{...it,done:d,doneAt:d?now():null});render();toast(d?'✅ Verschoben nach „Erledigt“':'Wieder bei „Zu erledigen“');return}
   if(x=el('[data-go]'))return go(x.dataset.go,x.dataset.from||(SUBS.includes(x.dataset.go)?'more':null));
   if(x=el('[data-tf]')){ui.taskFilter=x.dataset.tf;return render()}
+  if(x=el('[data-tw]')){ui.taskWho=x.dataset.tw;return render()}
   if(x=el('[data-alb]')){ui.album=x.dataset.alb;return render()}
   if(x=el('[data-new]')){const c=x.dataset.new;const d={tasks:{period:'p12',who:'both',done:false},expenses:{cat:x.dataset.cat||(live('budgetCats')[0]||{}).id},guests:{count:1,status:'open',side:'both',group:'Familie'},vendors:{status:'ask'},budgetCats:{planned:0},sales:{platform:'Vinted',status:'open'},buffet:{part:ui.bpart,status:ui.bview==='yes'?'yes':'idea'},deko:{status:['idea'].includes(ui.dview)?'idea':'yes',src:['diy','have'].includes(ui.dview)?ui.dview:''}}[c]||{};edit(c,null,d);if(x.dataset.voice){const b=form.querySelector('[data-mic]');if(b)dictate(b.dataset.mic,b)}return}
   if(x=el('[data-edit]')){if(t.closest('summary'))return;const [c,id]=x.dataset.edit.split(':');return edit(c,id)}
